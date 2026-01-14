@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee & Music</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 32px 24px;
+            max-width: 428px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+
+        .coffee-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .coffee-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            text-align: center;
+        }
+
+        .coffee-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .coffee-card.selected {
+            border-color: #6c63ff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .coffee-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .coffee-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .coffee-desc {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .player {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 24px;
+            color: white;
+            margin-top: 24px;
+            display: none;
+        }
+
+        .player.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .now-playing {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .track-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .track-artist {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: progress 30s linear infinite;
+        }
+
+        @keyframes progress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .btn-play {
+            width: 64px;
+            height: 64px;
+            background: white;
+            color: #667eea;
+            font-size: 28px;
+        }
+
+        .btn-play:hover {
+            background: #f0f0f0;
+        }
+
+        .visualizer {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            height: 40px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .bar {
+            width: 4px;
+            background: white;
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .bar:nth-child(1) { animation-delay: 0s; }
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+        .bar:nth-child(5) { animation-delay: 0.4s; }
+        .bar:nth-child(6) { animation-delay: 0.5s; }
+        .bar:nth-child(7) { animation-delay: 0.6s; }
+
+        @keyframes wave {
+            0%, 100% { height: 10px; opacity: 0.5; }
+            50% { height: 35px; opacity: 1; }
+        }
+
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 40px 0;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>☕ Coffee & Music</h1>
+        <p class="subtitle">Выберите свой кофе, мы подберем музыку</p>
+
+        <div class="coffee-grid">
+            <div class="coffee-card" data-coffee="espresso">
+                <div class="coffee-icon">☕</div>
+                <div class="coffee-name">Эспрессо</div>
+                <div class="coffee-desc">Крепкий, интенсивный</div>
+            </div>
+            <div class="coffee-card" data-coffee="cappuccino">
+                <div class="coffee-icon">🥛</div>
+                <div class="coffee-name">Капучино</div>
+                <div class="coffee-desc">Мягкий, сливочный</div>
+            </div>
+            <div class="coffee-card" data-coffee="latte">
+                <div class="coffee-icon">🍵</div>
+                <div class="coffee-name">Латте</div>
+                <div class="coffee-desc">Нежный, воздушный</div>
+            </div>
+            <div class="coffee-card" data-coffee="americano">
+                <div class="coffee-icon">☕</div>
+                <div class="coffee-name">Американо</div>
+                <div class="coffee-desc">Легкий, утренний</div>
+            </div>
+            <div class="coffee-card" data-coffee="mocha">
+                <div class="coffee-icon">🍫</div>
+                <div class="coffee-name">Мокка</div>
+                <div class="coffee-desc">Шоколадный, сладкий</div>
+            </div>
+            <div class="coffee-card" data-coffee="coldbrew">
+                <div class="coffee-icon">🧊</div>
+                <div class="coffee-name">Колд Брю</div>
+                <div class="coffee-desc">Освежающий, холодный</div>
+            </div>
+        </div>
+
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Подбираем музыку...</p>
+        </div>
+
+        <div class="player">
+            <div class="now-playing">Сейчас играет</div>
+            <div class="track-name" id="trackName">Smooth Jazz Morning</div>
+            <div class="track-artist" id="trackArtist">Coffee Lounge</div>
+
+            <div class="visualizer">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="previousTrack()">⏮</button>
+                <button class="btn btn-play" onclick="togglePlay()">
+                    <span id="playIcon">▶</span>
+                </button>
+                <button class="btn" onclick="nextTrack()">⏭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const musicDatabase = {
+            espresso: [
+                { name: 'Energetic Morning Beat', artist: 'Coffee Beats', bpm: 140, genre: 'Electronic', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+                { name: 'Intense Focus', artist: 'Espresso Vibes', bpm: 135, genre: 'Techno', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+                { name: 'Power Hour', artist: 'Strong Brew', bpm: 145, genre: 'House', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
+            ],
+            cappuccino: [
+                { name: 'Smooth Jazz Morning', artist: 'Coffee Lounge', bpm: 95, genre: 'Jazz', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' },
+                { name: 'Creamy Afternoon', artist: 'Cappuccino Dreams', bpm: 88, genre: 'Bossa Nova', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3' },
+                { name: 'Velvet Melody', artist: 'Frothy Beats', bpm: 92, genre: 'Soul', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3' }
+            ],
+            latte: [
+                { name: 'Gentle Awakening', artist: 'Latte Lounge', bpm: 75, genre: 'Ambient', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3' },
+                { name: 'Soft Clouds', artist: 'Milk & Melody', bpm: 70, genre: 'Chillout', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3' },
+                { name: 'Peaceful Morning', artist: 'Cafe Serenity', bpm: 68, genre: 'Acoustic', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3' }
+            ],
+            americano: [
+                { name: 'Sunrise Drive', artist: 'Morning Brew', bpm: 110, genre: 'Indie Rock', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3' },
+                { name: 'Classic Start', artist: 'Americano Beats', bpm: 105, genre: 'Pop', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+                { name: 'Fresh Day', artist: 'Coffee Classic', bpm: 108, genre: 'Alternative', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' }
+            ],
+            mocha: [
+                { name: 'Chocolate Dreams', artist: 'Sweet Beats', bpm: 85, genre: 'R&B', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
+                { name: 'Velvet Chocolate', artist: 'Mocha Lounge', bpm: 82, genre: 'Neo Soul', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' },
+                { name: 'Sweet Indulgence', artist: 'Cocoa Vibes', bpm: 88, genre: 'Smooth Jazz', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3' }
+            ],
+            coldbrew: [
+                { name: 'Cool Summer Vibes', artist: 'Iced Coffee', bpm: 120, genre: 'Tropical House', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3' },
+                { name: 'Chill Breeze', artist: 'Cold Brew Beats', bpm: 115, genre: 'Chillwave', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3' },
+                { name: 'Arctic Melody', artist: 'Frost & Sound', bpm: 118, genre: 'Downtempo', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3' }
+            ]
+        };
+
+        let currentCoffee = null;
+        let currentPlaylist = [];
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let audio = new Audio();
+
+        document.querySelectorAll('.coffee-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.coffee-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+
+                const coffeeType = this.dataset.coffee;
+                selectCoffee(coffeeType);
+            });
+        });
+
+        function selectCoffee(coffeeType) {
+            currentCoffee = coffeeType;
+            currentPlaylist = musicDatabase[coffeeType];
+            currentTrackIndex = 0;
+
+            document.querySelector('.loading').classList.add('active');
+            document.querySelector('.player').classList.remove('active');
+
+            setTimeout(() => {
+                document.querySelector('.loading').classList.remove('active');
+                document.querySelector('.player').classList.add('active');
+                loadTrack(0);
+                playMusic();
+            }, 1500);
+        }
+
+        function loadTrack(index) {
+            if (currentPlaylist && currentPlaylist[index]) {
+                const track = currentPlaylist[index];
+                document.getElementById('trackName').textContent = track.name;
+                document.getElementById('trackArtist').textContent = `${track.artist} • ${track.bpm} BPM • ${track.genre}`;
+
+                audio.src = track.url;
+                audio.load();
+            }
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                pauseMusic();
+            } else {
+                playMusic();
+            }
+        }
+
+        function playMusic() {
+            if (currentPlaylist && currentPlaylist.length > 0) {
+                audio.play();
+                isPlaying = true;
+                document.getElementById('playIcon').textContent = '⏸';
+                document.querySelectorAll('.bar').forEach(bar => {
+                    bar.style.animationPlayState = 'running';
+                });
+            }
+        }
+
+        function pauseMusic() {
+            audio.pause();
+            isPlaying = false;
+            document.getElementById('playIcon').textContent = '▶';
+            document.querySelectorAll('.bar').forEach(bar => {
+                bar.style.animationPlayState = 'paused';
+            });
+        }
+
+        function nextTrack() {
+            if (currentPlaylist) {
+                currentTrackIndex = (currentTrackIndex + 1) % currentPlaylist.length;
+                loadTrack(currentTrackIndex);
+                if (isPlaying) {
+                    playMusic();
+                }
+            }
+        }
+
+        function previousTrack() {
+            if (currentPlaylist) {
+                currentTrackIndex = (currentTrackIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
+                loadTrack(currentTrackIndex);
+                if (isPlaying) {
+                    playMusic();
+                }
+            }
+        }
+
+        audio.addEventListener('ended', function() {
+            nextTrack();
+        });
+
+        document.querySelectorAll('.bar').forEach(bar => {
+            bar.style.animationPlayState = 'paused';
+        });
+    </script>
+</body>
+</html>
